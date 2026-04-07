@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto de Morfofunción: Embriología de la Nariz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .quiz-container {
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 700px;
+            overflow: hidden;
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .quiz-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .quiz-header {
+            background-color: #0056b3;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .quiz-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .quiz-body {
+            padding: 30px;
+        }
+
+        .question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .options-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            width: 100%;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2e6ea;
+            border-color: #dae0e5;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .feedback-box {
+            display: none;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            animation: fadeIn 0.5s;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+
+        .feedback-box.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .next-btn {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: none;
+            transition: background-color 0.2s;
+            font-weight: 600;
+        }
+
+        .next-btn:hover {
+            background-color: #004494;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-screen h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: #f1f3f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #0056b3;
+            border: 8px solid #0056b3;
+        }
+
+        .restart-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1 id="quiz-title">Misión: Desarrollo Embriológico</h1>
+        </div>
+        
+        <div class="quiz-body" id="quiz-area">
+            <div class="progress" id="progress-text">Pregunta 1 de 10</div>
+            <div class="question" id="question-text">Cargando pregunta...</div>
+            <ul class="options-list" id="options-container">
+                </ul>
+            
+            <div id="feedback" class="feedback-box"></div>
+
+            <div class="controls">
+                <div id="score-text" class="progress">Puntaje: 0</div>
+                <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente Reto &#10140;</button>
+            </div>
+        </div>
+
+        <div class="quiz-body result-screen" id="result-area">
+            <h2>¡Simulación Completada!</h2>
+            <p>Has finalizado el reto de Morfofunción.</p>
+            <div class="score-circle" id="final-score">0/10</div>
+            <p id="result-message"></p>
+            <button class="restart-btn" onclick="restartQuiz()">Reiniciar Misión</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "¿A partir de qué capa germinativa se originan las plácodas nasales que darán lugar a las estructuras olfatorias y respiratorias de la nariz?",
+                options: [
+                    { text: "Ectodermo superficial", correct: true, rationale: "Las plácodas nasales son engrosamientos locales del ectodermo superficial que aparecen a ambos lados de la prominencia frontonasal." },
+                    { text: "Mesodermo paraxial", correct: false, rationale: "El mesodermo paraxial forma somitas y somitómeros, pero no da origen directo a las plácodas olfatorias." },
+                    { text: "Endodermo", correct: false, rationale: "El endodermo recubre el tracto respiratorio inferior, pero la nariz primitiva se origina externamente." },
+                    { text: "Cresta neural", correct: false, rationale: "La cresta neural forma el mesénquima subyacente, pero las plácodas derivan estrictamente del ectodermo que las recubre." }
+                ]
+            },
+            {
+                question: "Durante el desarrollo embrionario, ¿en qué momento comienzan a ser evidentes las plácodas nasales (olfatorias) en el embrión?",
+                options: [
+                    { text: "Final de la cuarta semana", correct: true, rationale: "Hacia el final de la cuarta semana (aprox. día 28), los engrosamientos ectodérmicos se hacen visibles bajo la influencia del cerebro anterior." },
+                    { text: "Segunda semana", correct: false, rationale: "En la segunda semana apenas se está consolidando el disco bilaminar." },
+                    { text: "Sexta semana", correct: false, rationale: "Para la sexta semana, las plácodas ya se han invaginado para formar las fóveas nasales." },
+                    { text: "Octava semana", correct: false, rationale: "En la octava semana, las prominencias faciales ya se han fusionado en gran medida." }
+                ]
+            },
+            {
+                question: "¿Qué estructuras se fusionan en la línea media para formar el segmento intermaxilar?",
+                options: [
+                    { text: "Las dos prominencias nasales mediales", correct: true, rationale: "Durante la sexta y séptima semana, las prominencias nasales mediales crecen y se fusionan en la línea media para crear el segmento intermaxilar." },
+                    { text: "Las prominencias nasales laterales y las maxilares", correct: false, rationale: "Estas se unen lateralmente para formar la continuidad de la mejilla." },
+                    { text: "Las prominencias maxilares y mandibulares", correct: false, rationale: "Estas delimitan la boca primitiva lateralmente, formando mejillas y mandíbula." },
+                    { text: "La prominencia frontonasal y las prominencias nasales laterales", correct: false, rationale: "Esta unión no da origen al segmento intermaxilar, que es estrictamente medial." }
+                ]
+            },
+            {
+                question: "El segmento intermaxilar da lugar a tres componentes críticos. ¿Cuál de las siguientes estructuras NO deriva de este segmento?",
+                options: [
+                    { text: "El paladar secundario", correct: true, rationale: "El paladar secundario deriva de las crestas palatinas (prolongaciones de las prominencias maxilares), no del segmento intermaxilar." },
+                    { text: "El filtrum del labio superior", correct: false, rationale: "El filtrum es el principal derivado labial del segmento intermaxilar." },
+                    { text: "El paladar primario", correct: false, rationale: "El paladar primario es el componente palatino que deriva directamente del segmento intermaxilar." },
+                    { text: "El componente maxilar que sostiene los incisivos", correct: false, rationale: "La premaxila proviene del componente maxilar del segmento intermaxilar." }
+                ]
+            },
+            {
+                question: "Una anomalía congénita frecuente ocurre cuando el mesénquima de las prominencias maxilares falla al intentar unirse con las prominencias nasales mediales. ¿Cuál es el resultado clínico?",
+                options: [
+                    { text: "Labio leporino (hendidura labial)", correct: true, rationale: "El labio hendido se debe a una falla en la proliferación y fusión del mesénquima entre estas dos prominencias embrionarias clave." },
+                    { text: "Paladar hendido aislado", correct: false, rationale: "Se debe a la falta de fusión de las crestas palatinas entre sí, un proceso posterior." },
+                    { text: "Coloboma facial u oblicuo", correct: false, rationale: "Suele deberse a la falla en el cierre del surco nasolagrimal." },
+                    { text: "Micrognatia", correct: false, rationale: "Es un desarrollo insuficiente del primer arco faríngeo a nivel de la mandíbula." }
+                ]
+            },
+            {
+                question: "¿Qué estructura anatómica separa inicialmente las fóveas nasales primitivas de la cavidad oral primitiva (estomodeo)?",
+                options: [
+                    { text: "Membrana oronasal", correct: true, rationale: "Esta membrana separa ambas cavidades hasta aproximadamente la sexta semana, cuando debe romperse para permitir la comunicación." },
+                    { text: "Paladar secundario", correct: false, rationale: "Se forma semanas después para separar de forma definitiva las cavidades nasales y orales maduras." },
+                    { text: "Tabique nasal", correct: false, rationale: "Crece hacia abajo para dividir las fosas nasales derecha e izquierda entre sí." },
+                    { text: "Membrana bucofaríngea", correct: false, rationale: "Separa el estomodeo de la faringe primitiva y se rompe alrededor de la cuarta semana." }
+                ]
+            },
+            {
+                question: "El hundimiento y canalización del cordón ectodérmico ubicado en el surco nasolagrimal da origen al:",
+                options: [
+                    { text: "Conducto nasolagrimal", correct: true, rationale: "El ectodermo se hunde, se canaliza y forma este conducto que drenará las lágrimas en el meato nasal inferior." },
+                    { text: "Conducto auditivo externo", correct: false, rationale: "Se forma a partir de la primera hendidura faríngea." },
+                    { text: "Trompa faringotimpánica", correct: false, rationale: "Deriva de la primera bolsa faríngea (endodermo)." },
+                    { text: "Seno maxilar", correct: false, rationale: "Los senos paranasales se desarrollan como divertículos de la pared nasal lateral mucho más tarde." }
+                ]
+            },
+            {
+                question: "¿De qué prominencia derivan específicamente las alas (cartílagos laterales inferiores y tejido fibroadiposo) de la nariz?",
+                options: [
+                    { text: "Prominencias nasales laterales", correct: true, rationale: "Las prominencias nasales laterales son responsables de formar las alas de la nariz." },
+                    { text: "Prominencias nasales mediales", correct: false, rationale: "Convergen para formar el vértice (punta) y el dorso cartilaginoso." },
+                    { text: "Prominencia frontonasal", correct: false, rationale: "Da origen a la frente y al puente (raíz) óseo de la nariz." },
+                    { text: "Prominencias maxilares", correct: false, rationale: "Aportan tejido para las mejillas y porciones laterales del labio superior, pero no forman las alas nasales." }
+                ]
+            },
+            {
+                question: "Tras la rotura de la membrana oronasal, las aberturas recién creadas (coanas primitivas) se sitúan temporalmente justo por detrás de una estructura ósea incipiente. ¿Cuál es?",
+                options: [
+                    { text: "El paladar primario", correct: true, rationale: "Las coanas primitivas se abren en el techo de la cavidad oral primitiva, situándose inmediatamente posteriores al paladar primario." },
+                    { text: "El paladar secundario", correct: false, rationale: "Aún no se ha cerrado en este momento. Su cierre posterior desplazará las coanas a su posición definitiva." },
+                    { text: "El cornete nasal inferior", correct: false, rationale: "Las coanas se ubican en la base, comunicando con la cavidad oral." },
+                    { text: "La epiglotis", correct: false, rationale: "Se encuentra mucho más caudalmente." }
+                ]
+            },
+            {
+                question: "¿De cuál de los arcos faríngeos derivan las células mesenquimatosas que migran para formar las prominencias maxilares?",
+                options: [
+                    { text: "Primer arco faríngeo", correct: true, rationale: "El mesénquima del primer arco origina las prominencias maxilares y mandibulares, esenciales para el tercio medio e inferior de la cara." },
+                    { text: "Segundo arco faríngeo", correct: false, rationale: "Da lugar a los músculos de la expresión facial y estructuras del oído y cuello." },
+                    { text: "Tercer arco faríngeo", correct: false, rationale: "Origina porciones del hueso hioides, no participando en la arquitectura nasal." },
+                    { text: "Cuarto arco faríngeo", correct: false, rationale: "Contribuye principalmente a la formación de los cartílagos de la laringe." }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questionAnswered = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressText = document.getElementById('progress-text');
+        const scoreText = document.getElementById('score-text');
+        const feedbackBox = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const quizArea = document.getElementById('quiz-area');
+        const resultArea = document.getElementById('result-area');
+        const finalScoreText = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+
+        function loadQuestion() {
+            questionAnswered = false;
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            questionText.innerText = currentQuestion.question;
+            progressText.innerText = `Pregunta ${currentQuestionIndex + 1} de ${quizData.length}`;
+            feedbackBox.className = 'feedback-box';
+            feedbackBox.style.display = 'none';
+            nextBtn.style.display = 'none';
+            
+            optionsContainer.innerHTML = '';
+            
+            // Mezclar opciones (opcional, pero útil para gamificación)
+            const shuffledOptions = [...currentQuestion.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option.text;
+                button.classList.add('option-btn');
+                button.onclick = () => selectAnswer(button, option);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedButton, optionData) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+            
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                // Encontrar cuál era la correcta para resaltarla siempre
+                const correspondingOption = quizData[currentQuestionIndex].options.find(o => o.text === btn.innerText);
+                if (correspondingOption.correct) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            feedbackBox.style.display = 'block';
+
+            if (optionData.correct) {
+                selectedButton.classList.add('correct');
+                score++;
+                scoreText.innerText = `Puntaje: ${score}`;
+                feedbackBox.innerHTML = `<strong>¡Correcto!</strong><br>${optionData.rationale}`;
+                feedbackBox.className = 'feedback-box success show';
+            } else {
+                selectedButton.classList.add('wrong');
+                feedbackBox.innerHTML = `<strong>Respuesta incorrecta.</strong><br>${optionData.rationale}`;
+                feedbackBox.className = 'feedback-box error show';
+            }
+
+            nextBtn.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizArea.style.display = 'none';
+            resultArea.style.display = 'block';
+            finalScoreText.innerText = `${score}/${quizData.length}`;
+            
+            let message = "";
+            if (score === quizData.length) {
+                message = "¡Excelente! Dominio absoluto de la morfogénesis facial. Listo para el quirófano.";
+            } else if (score >= 7) {
+                message = "¡Muy buen trabajo! Tienes bases sólidas de la embriología nasal.";
+            } else {
+                message = "Es un buen intento, pero requiere repasar la transposición de las capas germinativas y prominencias.";
+            }
+            resultMessage.innerText = message;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreText.innerText = `Puntaje: ${score}`;
+            quizArea.style.display = 'block';
+            resultArea.style.display = 'none';
+            loadQuestion();
+        }
+
+        // Iniciar el quiz al cargar la página
+        loadQuestion();
+    </script>
+</body>
+</html>
